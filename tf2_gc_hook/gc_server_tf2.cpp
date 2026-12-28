@@ -71,8 +71,15 @@ void ServerGCTF2::HandleMessage(uint32_t type, const void *data, uint32_t size)
         break;
 
     default:
-        Platform::Print("ServerGCTF2::HandleMessage: unhandled protobuf message %s\n",
-            MessageName(messageRead.TypeUnmasked()));
+        Platform::Print("ServerGCTF2::HandleMessage: unhandled protobuf message %s (%u)\n",
+            MessageName(messageRead.TypeUnmasked()), messageRead.TypeUnmasked());
+        // The listen server may never send k_EMsgGCServerHello, which leaves
+        // it without a welcome ("lost connection to the item server").
+        if (!m_sentWelcome)
+        {
+            SendServerWelcome();
+            PostToHost(HostEvent::SOCacheRequest, 0, nullptr, 0);
+        }
         break;
     }
 }
