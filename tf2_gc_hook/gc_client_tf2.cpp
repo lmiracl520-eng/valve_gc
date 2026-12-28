@@ -89,6 +89,13 @@ static std::string SerializeEconItemForWire(const CSOEconItem &item)
     return data;
 }
 
+static void AddFloatAttribute(CSOEconItem &item, uint32_t defIndex, float value)
+{
+    CSOEconItemAttribute *attr = item.add_attribute();
+    attr->set_def_index(defIndex);
+    attr->set_value_bytes(&value, sizeof(value));
+}
+
 static void BuildEconItem(const InventoryEntryTF2 &entry, uint64_t itemId, uint32_t accountId, CSOEconItem &item)
 {
     item.set_id(itemId);
@@ -147,6 +154,30 @@ static void BuildEconItem(const InventoryEntryTF2 &entry, uint64_t itemId, uint3
         // encode the raw int32 bytes, not a float bit-pattern.
         int32_t isAustralium = 1;
         attr->set_value_bytes(&isAustralium, sizeof(isAustralium));
+    }
+
+    if (entry.isStrange)
+    {
+        // kill counter, stored as an integer
+        CSOEconItemAttribute *attr = item.add_attribute();
+        attr->set_def_index(AttributeKillEaterTF2);
+        uint32_t kills = 0;
+        attr->set_value_bytes(&kills, sizeof(kills));
+    }
+
+    if (entry.isFestivized)
+    {
+        AddFloatAttribute(item, AttributeIsFestivizedTF2, 1.0f);
+    }
+
+    if (entry.killstreakTier != 0)
+    {
+        AddFloatAttribute(item, AttributeKillstreakTierTF2, static_cast<float>(entry.killstreakTier));
+        if (entry.killstreakTier == 3)
+        {
+            AddFloatAttribute(item, AttributeKillstreakSheenTF2, 1.0f);     // Team Shine
+            AddFloatAttribute(item, AttributeKillstreakEffectTF2, 2002.0f); // Fire Horns
+        }
     }
 }
 
@@ -607,7 +638,7 @@ void ClientGCTF2::BuildBackpackSOCache(CMsgSOCacheSubscribed &message, bool equi
     // shared-proto field (protobufs/base_gcmessages.proto), so reuse it here
     // set generously high rather than guessing TF2's exact base slot count.
     CSOEconGameAccountClient accountClient;
-    accountClient.set_additional_backpack_slots(1000);
+    accountClient.set_additional_backpack_slots(3700);
 
     CMsgSOCacheSubscribed_SubscribedType *accountObject = message.add_objects();
     accountObject->set_type_id(SOTypeGameAccountClientTF2);

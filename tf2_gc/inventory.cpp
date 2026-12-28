@@ -66,6 +66,17 @@ static bool HasAustraliumPrefix(std::string_view itemName)
     return itemName.substr(0, prefix.size()) == prefix;
 }
 
+static bool StripPrefix(std::string_view &name, std::string_view prefix)
+{
+    if (name.substr(0, prefix.size()) != prefix)
+    {
+        return false;
+    }
+
+    name.remove_prefix(prefix.size());
+    return true;
+}
+
 bool InventoryTF2::ParseFromFile(const char *path, const ItemSchemaTF2 &schema)
 {
     KeyValue root{ "root" };
@@ -85,6 +96,26 @@ bool InventoryTF2::ParseFromFile(const char *path, const ItemSchemaTF2 &schema)
         std::string_view particleName;
         std::string_view itemName;
         bool isUnusual = SplitBracketNotation(entryKey.Name(), particleName, itemName);
+
+        // Strip modifier prefixes only while the name is not a real schema
+        // item, so names such as "Strange Bacon Grease" keep working.
+        bool isStrange = false;
+        bool isFestivized = false;
+        uint32_t killstreakTier = 0;
+        while (!schema.ItemInfoByName(itemName))
+        {
+            if (StripPrefix(itemName, "Strange "))
+                isStrange = true;
+            else if (StripPrefix(itemName, "Festivized "))
+                isFestivized = true;
+            else if (StripPrefix(itemName, "Professional Killstreak "))
+                killstreakTier = 3;
+            else if (StripPrefix(itemName, "Killstreak "))
+                killstreakTier = 1;
+            else
+                break;
+        }
+
         bool isAustralium = !isUnusual && HasAustraliumPrefix(itemName);
 
         const ItemSchemaTF2::ItemInfo *itemInfo = schema.ItemInfoByName(itemName);
@@ -141,6 +172,14 @@ bool InventoryTF2::ParseFromFile(const char *path, const ItemSchemaTF2 &schema)
         else
         {
             entry.quality = ItemSchemaTF2::QualityUnique;
+        }
+
+        entry.isStrange = isStrange || isAustralium;
+        entry.isFestivized = isFestivized;
+        entry.killstreakTier = killstreakTier;
+        if (entry.isStrange && !entry.hasParticle)
+        {
+            entry.quality = ItemSchemaTF2::QualityStrange;
         }
 
         entry.qualityName = QualityName(entry.quality);

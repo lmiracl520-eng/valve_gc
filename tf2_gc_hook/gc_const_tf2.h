@@ -23,6 +23,13 @@ constexpr uint32_t AttributeParticleEffectTF2 = 134;
 // gold skin itself -- see StyleAustraliumGoldTF2 below for that.
 constexpr uint32_t AttributeIsAustraliumItemTF2 = 2027;
 
+// Strange / Festivized / Killstreak attributes (ids from items_game.txt).
+constexpr uint32_t AttributeKillEaterTF2 = 214;
+constexpr uint32_t AttributeKillstreakEffectTF2 = 2013;
+constexpr uint32_t AttributeKillstreakSheenTF2 = 2014;
+constexpr uint32_t AttributeKillstreakTierTF2 = 2025;
+constexpr uint32_t AttributeIsFestivizedTF2 = 2053;
+
 // CSOEconItem.style value that selects the gold skin variant. Confirmed via
 // the real client source's CEconItemView::GetSkin (econ_item_view.cpp):
 // it only calls GetStyleSkin(style, team) -- i.e. only honors this field at

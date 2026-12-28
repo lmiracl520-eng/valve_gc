@@ -25,6 +25,12 @@ struct InventoryEntryTF2
     // ("is_australium_item") and visual style index 1 (see item_schema.h).
     bool isAustralium{};
 
+    // Name prefixes "Strange ", "Festivized ", "Killstreak " and
+    // "Professional Killstreak " (weapons only, can be combined).
+    bool isStrange{};
+    bool isFestivized{};
+    uint32_t killstreakTier{};
+
     // Copied from the schema's ItemInfo::minLevel. CSOEconItem.level must
     // fall within the item's own [minLevel, maxLevel] or the real client
     // rejects it as invalid and falls back to the class's default weapon
